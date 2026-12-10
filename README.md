@@ -1,70 +1,57 @@
-# Quantitative ML Trading System — engineering showcase
+# Quantitative ML Trading System
 
-![Python](https://img.shields.io/badge/Python-3.11%2B-blue) ![Tests](https://img.shields.io/badge/tests-pytest-informational) ![Data](https://img.shields.io/badge/data-synthetic-lightgrey)
+![Python](https://img.shields.io/badge/Python-3.14-blue) ![CI](https://img.shields.io/badge/CI-GitHub%20Actions-informational) ![Data](https://img.shields.io/badge/data-synthetic-lightgrey)
 
-An offline, reproducible demonstration of market data validation, causal features, probability calibration, chronological evaluation, simulated accounting, and fail-closed risk authorization. It is a sanitized showcase of a larger private research project. **It is ongoing research and engineering work, not a proven profitable trading system.**
+An offline engineering showcase of data validation, chronological ML evaluation, probability calibration, deterministic risk decisions, and simulated accounting. It is an independently written, sanitized companion to a larger private research project. **It is ongoing research, not evidence of a profitable trading system.**
 
-## What this demonstrates
+## What to run
 
-- **Data quality:** immutable audit findings for malformed OHLCV and calendar gaps.
-- **ML evaluation:** training, calibration, and untouched evaluation intervals, with label-boundary purging.
-- **Simulation:** completed-bar decisions, later-open fills, explicit fees and slippage, and terminal accounting.
-- **Safety:** immutable intent and risk decision objects; denied decisions cannot reach a fill.
-- **Reproducibility:** seeded synthetic data, input and code hashes, dependency versions, deterministic metrics, and automated tests.
+```bash
+python -m pip install -e ".[test]"
+quant-demo run --seed 42 --output outputs/holdout
+quant-demo scenarios --output outputs/scenarios
+python -m pytest
+python scripts/review_release.py --dry-run
+```
+
+Both commands work as `python -m quant_portfolio ...`. They require no broker, credentials, or external market data. Output directories must be new.
+
+| Demonstration | What it proves | Observed result |
+|---|---|---|
+| Fixed synthetic ML holdout | Data audit, causal features, fit/calibration separation, untouched evaluation | 179 observations; raw Brier 0.244737, calibrated 0.254714; policy return 0, buy-and-hold return -0.003378 |
+| Scripted engineering scenarios | Approved and denied decisions, later fills, cost and cash reconciliation | Five decision cases; approved entry and four denials; separate entry/exit fixture ends at 101.938 from 100 |
+
+The calibration result worsened, and the fixed policy made no trades. Those outcomes are retained rather than tuned away. The scenario probabilities are scripted to exercise execution controls and are **not model predictions**. See [results and failure analysis](docs/demonstration_results.md).
 
 ## Architecture
 
 ```mermaid
 flowchart LR
-  S[Synthetic OHLCV] --> A[Read-only audit]
+  C[Independent synthetic calendar] --> A[Data audit]
+  D[Fictional OHLCV] --> A
   A --> F[Causal features]
-  F --> M[Train model]
-  M --> C[Calibrate]
-  C --> E[Untouched evaluation]
+  F --> T[Training model]
+  T --> K[Separate calibration]
+  K --> E[Untouched holdout]
   E --> R[Risk decision]
-  R --> B[Offline simulator]
-  B --> P[Metrics and charts]
+  R --> X[Offline execution]
+  X --> M[Metrics and evidence]
 ```
-
-## ML evaluation workflow
 
 ```mermaid
 flowchart LR
-  T[Training 60%] --> G[One-bar purge]
-  G --> C[Calibration 20%]
-  C --> H[One-bar purge]
-  H --> E[Evaluation 20%]
-  E --> D[Brier, log loss, reliability]
+  O[Completed bar intent] --> R{Risk approved?}
+  R -->|yes| F[Later observed open fill]
+  R -->|no| N[Recorded denial; no fill]
+  F --> L[Cash and position ledger]
 ```
 
-## Quickstart
+The [methodology](docs/methodology.md) explains the split, label purge, and accounting. [Architecture](docs/architecture.md), [data validation](docs/data_validation.md), [risk controls](docs/risk_and_safety.md), and [reproducibility](docs/reproducibility.md) document the runnable implementation. `src/quant_portfolio/` is the package; `examples/` and `tests/` make its behavior inspectable.
 
-Use Python 3.11 or newer. In a clean virtual environment:
-
-```bash
-python -m pip install -e ".[test]"
-quant-demo run --seed 42 --output outputs/demo
-python -m quant_portfolio run --seed 42 --output outputs/second-demo
-python examples/data_quality_failures.py
-python -m pytest
-python scripts/review_release.py --dry-run
-```
-
-The command exits if the output directory exists. Outputs are local and ignored by Git.
-
-## Demonstration results
-
-The checked-in [metrics](assets/demo/metrics.json) and [manifest](assets/demo/manifest.json) come from seed 42 using the single chronological holdout. They represent **fictional data only**; no real-market performance claim follows from them. The [results note](docs/demonstration_results.md) summarizes their exact values.
-
-![Synthetic reliability](assets/demo/reliability.png)
-![Synthetic model comparison](assets/demo/model_comparison.png)
+![Raw and calibrated reliability on synthetic data](assets/demo/reliability.png)
+![Synthetic Brier comparison](assets/demo/model_comparison.png)
 ![Synthetic equity and drawdown](assets/demo/equity_drawdown.png)
 
-## Repository map
+The synthetic business-day calendar omits exchange holidays. The model uses one algorithm family, simplified costs, and one-unit positions. The simulator cannot establish market profitability, trading readiness, or live execution quality. A future study would need approved public data, declared splits, realistic costs, and independent statistical evidence.
 
-`src/quant_portfolio/` contains the standalone package. `examples/` shows the evaluation and audit failures. `tests/` checks causal behavior, accounting, invalid inputs, and reproduction. `docs/` explains methodology, architecture, risk, provenance, and maintenance.
-
-The demo uses one model family, artificial bars, simple costs, and no broker. Its simulator does not represent market microstructure, corporate actions, or live trading. Future work could add independently sourced public datasets, alternative models, and uncertainty analysis under a declared protocol.
-
-AI tools assisted implementation and documentation. The project owner directed the system design, research framing, safety boundaries, and review; commit history and tests document the public work. See [development provenance](docs/development_provenance.md).
-
+AI tools assisted code and documentation. The owner set the project goal and disclosure boundary; this repository records the public implementation and tests. See [development provenance](docs/development_provenance.md) for the limits of authorship claims.

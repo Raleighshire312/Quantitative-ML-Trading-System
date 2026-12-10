@@ -4,14 +4,19 @@ permissions:
   contents: read
 jobs:
   test:
-    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: '3.12'
-      - run: python -m pip install -e ".[test]"
+          python-version: '3.14'
+      - run: python -m pip install --require-hashes -r requirements.lock
+      - run: python -m pip install --no-deps -e .
       - run: python -m pytest
       - run: python -m quant_portfolio run --seed 42 --output outputs/ci
+      - run: python -m quant_portfolio scenarios --output outputs/scenarios
+      - run: python -m quant_portfolio verify --path outputs/ci
       - run: python scripts/review_release.py --dry-run
-

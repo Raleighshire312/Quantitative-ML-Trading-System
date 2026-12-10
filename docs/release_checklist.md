@@ -7,4 +7,3 @@
 - [ ] Review the private GitHub staging repository and CI.
 - [ ] Discuss licensing implications and choose a license or deliberate no-license policy.
 - [ ] Obtain explicit approval before public visibility.
-

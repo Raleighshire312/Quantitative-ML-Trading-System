@@ -1,4 +1,5 @@
 # Risk and safety
 
-The demo uses immutable intent and risk-decision records. A target is either one unit long or cash. Invalid probabilities, prices, cash, stale state, and holdings fail closed. Only an approved decision can cause a simulated fill. The simulator has no broker connection or order API. Parameters are educational choices, not production risk limits.
+The public simulator contains no broker interface. Intent, risk decision, and fill are frozen data records. The risk function rejects invalid probabilities, targets, holdings, stale state, invalid prices, and insufficient cash. The execution function requires a matching approved decision; a caller cannot convert a denial into a fill by changing the intent.
 
+A one-unit position limit and 0.5 probability boundary are illustrative public choices. The scenarios command records approval, denial reasons, fills, and account state. It does not present scripted probabilities as model output.
